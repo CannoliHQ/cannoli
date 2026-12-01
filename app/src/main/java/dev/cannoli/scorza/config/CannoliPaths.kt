@@ -62,6 +62,7 @@ class CannoliPaths(val root: File) {
     val configRaOffline: File get() = File(configRetroAchievements, "Offline")
     val raGameIdsLegacyFile: File get() = File(configRetroArch, "ra_game_ids.txt")
     val raLaunchCfg: File get() = File(configRetroArch, "retroarch_launch.cfg")
+    val raKeychainFiles: List<File> get() = listOf("retroarch-keychain.cfg", "retroarch-keychain.key").map { File(configRetroArch, it) }
     val retroArchCfg: File get() = File(configRetroArch, "retroarch.cfg")
     val customCfg: File get() = File(configDir, "custom.cfg")
 

@@ -204,6 +204,7 @@ class LaunchManager(
             putAll(autoStateOverrides(hardcore, resume, settings.alwaysSaveOnQuit))
         }
         val patched = applyOverrides(preferenceBase, gameOverrides)
+        paths.raKeychainFiles.forEach { it.delete() }
         val launchConfig = paths.raLaunchCfg
         launchConfig.writeText(patched)
         return launchConfig.absolutePath

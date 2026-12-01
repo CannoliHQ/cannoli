@@ -37,6 +37,18 @@ class CheevosLaunchConfigTest : LaunchConfigHarness() {
         assertEquals("", cfg["cheevos_password"])
     }
 
+    @Test fun `a launch removes RetroArch's keychain so it cannot override the account`() {
+        val root = tmp.newFolder()
+        loggedIn()
+        val dir = dev.cannoli.scorza.config.CannoliPaths(root.absolutePath).configRetroArch
+        dir.mkdirs()
+        val keychain = java.io.File(dir, "retroarch-keychain.cfg").apply { writeText("cheevos_token = \"stale\"\n") }
+        val key = java.io.File(dir, "retroarch-keychain.key").apply { writeText("k") }
+        launchedConfig(root, rom(root, "Roms/GBA/Game.gba", "GBA"))
+        assertFalse(keychain.exists())
+        assertFalse(key.exists())
+    }
+
     private fun seedInheritedCheevosBlock(root: java.io.File) {
         val cfg = java.io.File(
             dev.cannoli.scorza.config.CannoliPaths(root.absolutePath).configRetroArch,
