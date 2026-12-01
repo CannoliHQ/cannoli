@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.util.Log
+import android.view.InputDevice
 import android.view.PointerIcon
 import android.view.View
 import android.view.WindowManager
@@ -58,6 +59,15 @@ class RetroActivityFuture : RetroActivityCamera() {
 
         isRunning = true
         mDecorView = window.decorView
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val decor = window.decorView
+            decor.post {
+                decor.requestUnbufferedDispatch(
+                    InputDevice.SOURCE_CLASS_JOYSTICK or InputDevice.SOURCE_CLASS_POINTER
+                )
+            }
+        }
 
         attemptToggleImmersiveMode(true)
 
