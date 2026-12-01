@@ -1,8 +1,8 @@
 diff --git a/cheevos/cheevos_client.c b/cheevos/cheevos_client.c
-index c9dadeea24..6bcc0d35fc 100644
+index a978c83ca8..abdc5028e8 100644
 --- a/cheevos/cheevos_client.c
 +++ b/cheevos/cheevos_client.c
-@@ -42,6 +42,13 @@
+@@ -46,6 +46,13 @@
  #include "../deps/rcheevos/include/rc_api_runtime.h"
  #include "../deps/rcheevos/include/rc_api_user.h"
  
@@ -16,7 +16,7 @@ index c9dadeea24..6bcc0d35fc 100644
  /* Define this macro to log URLs. */
  #undef CHEEVOS_LOG_URLS
  
-@@ -241,6 +248,9 @@ typedef struct rc_client_http_task_data_t
+@@ -247,6 +254,9 @@ typedef struct rc_client_http_task_data_t
  {
     rc_client_server_callback_t callback;
     void* callback_data;
@@ -25,9 +25,9 @@ index c9dadeea24..6bcc0d35fc 100644
 +#endif
  } rc_client_http_task_data_t;
  
- static void rcheevos_client_http_task_callback(retro_task_t* task,
-@@ -251,14 +261,28 @@ static void rcheevos_client_http_task_callback(retro_task_t* task,
-    rc_api_server_response_t server_response;
+ /* libretro-common retires HTTP task callbacks on the client owner thread. */
+@@ -259,14 +269,28 @@ static void rcheevos_client_http_task_callback(retro_task_t* task,
+    assert(task_is_on_main_thread());
     memset(&server_response, 0, sizeof(server_response));
  
 -   if (!http_data)
@@ -62,7 +62,7 @@ index c9dadeea24..6bcc0d35fc 100644
        callback_data->callback(&server_response, callback_data->callback_data);
     }
     else
-@@ -267,9 +291,32 @@ static void rcheevos_client_http_task_callback(retro_task_t* task,
+@@ -275,9 +299,32 @@ static void rcheevos_client_http_task_callback(retro_task_t* task,
        server_response.body_length = http_data->len;
        server_response.http_status_code = http_data->status;
  
@@ -95,7 +95,7 @@ index c9dadeea24..6bcc0d35fc 100644
     free(callback_data);
  }
  
-@@ -371,6 +418,29 @@ void rcheevos_client_server_call(const rc_api_request_t* request,
+@@ -379,6 +426,29 @@ void rcheevos_client_server_call(const rc_api_request_t* request,
     taskdata->callback      = callback;
     taskdata->callback_data = callback_data;
  

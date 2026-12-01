@@ -1,8 +1,8 @@
 diff --git a/cheat_manager.c b/cheat_manager.c
-index 044911f645..48d2501b31 100644
+index b1c39e307a..7e5e259975 100644
 --- a/cheat_manager.c
 +++ b/cheat_manager.c
-@@ -71,8 +71,15 @@ static void cheat_manager_pause_cheevos(void)
+@@ -87,8 +87,15 @@ static void cheat_manager_pause_cheevos(void)
     char msg[128];
     size_t _len = strlcpy(msg, msg_hash_to_str(MSG_CHEEVOS_HARDCORE_MODE_DISABLED_CHEAT), sizeof(msg));
     rcheevos_pause_hardcore();

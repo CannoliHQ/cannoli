@@ -90,7 +90,7 @@ jobs:
       - uses: nttld/setup-ndk@v1
         id: setup-ndk
         with:
-          ndk-version: r27c
+          ndk-version: r29
 
       - uses: oven-sh/setup-bun@v2
 

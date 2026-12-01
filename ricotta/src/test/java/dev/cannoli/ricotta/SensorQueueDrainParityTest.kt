@@ -1,22 +1,28 @@
 package dev.cannoli.ricotta
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class SensorQueueDrainParityTest {
-    private val patch = File("../patches/android_input.patch").readText()
+    private val source = File("../retroarch/input/drivers/android_input.c").readText()
+
+    private fun pollUserBody(): String {
+        val start = source.indexOf("static void android_input_poll_user(")
+        assertTrue("android_input_poll_user not found", start >= 0)
+        val end = source.indexOf("\n}\n", start)
+        assertTrue("android_input_poll_user has no end", end > start)
+        return source.substring(start, end)
+    }
 
     @Test fun `losing focus with sensors disabled still drains the queue`() {
-        val elseLine = patch.indexOf("+   else")
-        assertTrue("missing the added else branch", elseLine >= 0)
-
-        val hunkEnd = patch.indexOf("\n@@", elseLine).let { if (it < 0) patch.length else it }
-        val hunk = patch.substring(elseLine, hunkEnd)
-
-        assertTrue(
-            "the else branch must drain the sensor queue",
-            Regex("""(?m)^\+.*ASensorEventQueue_getEvents\(""").containsMatchIn(hunk),
+        val body = pollUserBody()
+        val drain = body.indexOf("ASensorEventQueue_getEvents(")
+        assertTrue("android_input_poll_user no longer reads the sensor queue", drain >= 0)
+        assertFalse(
+            "the sensor queue is only read while a sensor is on",
+            Regex("""if\s*\(\s*!?\s*\(?\s*poll_(accelerometer|gyroscope)""").containsMatchIn(body.substring(0, drain)),
         )
     }
 }

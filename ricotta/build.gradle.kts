@@ -14,11 +14,12 @@ val phoenixCommonDir = file("$retroarchDir/pkg/android/phoenix-common")
 android {
     namespace = "com.retroarch"
     compileSdk = 36
-    ndkVersion = "27.2.12479018"
+    ndkVersion = "29.0.14206865"
 
     defaultConfig {
         minSdk = 28
         buildConfigField("boolean", "PLAY_STORE_BUILD", "false")
+        buildConfigField("boolean", "META_QUEST_BUILD", "false")
         resValue("string", "app_name", "RicottaArch")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {

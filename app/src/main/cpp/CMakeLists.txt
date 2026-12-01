@@ -4,8 +4,9 @@ project(cannoli_hash C)
 # Built from RetroArch's rcheevos, not a copy: the launcher resolves a game id from a rom hash that
 # the in-game rcheevos has to agree with. A second copy drifts and the two disagree about which game
 # a rom is.
-set(RCHEEVOS ${CMAKE_CURRENT_SOURCE_DIR}/../../../../retroarch/deps/rcheevos)
-set(LIBRETRO_COMMON ${CMAKE_CURRENT_SOURCE_DIR}/../../../../retroarch/libretro-common)
+set(RETROARCH ${CMAKE_CURRENT_SOURCE_DIR}/../../../../retroarch)
+set(RCHEEVOS ${RETROARCH}/deps/rcheevos)
+set(LIBRETRO_COMMON ${RETROARCH}/libretro-common)
 
 file(GLOB RHASH_SRC ${RCHEEVOS}/src/rhash/*.c)
 
@@ -16,6 +17,10 @@ add_library(cannoli_hash SHARED
     ${RHASH_SRC}
     ${RCHEEVOS}/src/rc_compat.c
     ${RCHEEVOS}/src/rc_util.c
+    ${RETROARCH}/cheevos/cheevos_aes.c
+    ${LIBRETRO_COMMON}/crypto/crypto.c
+    ${LIBRETRO_COMMON}/features/features_cpu.c
+    ${LIBRETRO_COMMON}/compat/compat_strl.c
     ${LIBRETRO_COMMON}/utils/md5.c)
 
 target_include_directories(cannoli_hash PRIVATE
@@ -24,7 +29,7 @@ target_include_directories(cannoli_hash PRIVATE
     ${LIBRETRO_COMMON}/include)
 
 # No Lua rules: a ROM hash needs none, and it drags in parts of rcheevos this does not build.
-target_compile_definitions(cannoli_hash PRIVATE RC_DISABLE_LUA)
+target_compile_definitions(cannoli_hash PRIVATE RC_DISABLE_LUA CRYPTO_AES_ONLY)
 
 find_library(log-lib log)
 target_link_libraries(cannoli_hash ${log-lib})

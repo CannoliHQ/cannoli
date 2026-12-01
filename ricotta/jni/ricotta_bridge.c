@@ -512,9 +512,9 @@ static int ricotta_cheat_has_system_ram(void)
    {
       for (i = 0; i < sys_info->mmaps.num_descriptors; i++)
       {
-         if ((sys_info->mmaps.descriptors[i].core.flags & RETRO_MEMDESC_SYSTEM_RAM)
-               && sys_info->mmaps.descriptors[i].core.ptr
-               && sys_info->mmaps.descriptors[i].core.len > 0)
+         if ((sys_info->mmaps.descriptors[i].flags & RETRO_MEMDESC_SYSTEM_RAM)
+               && sys_info->mmaps.descriptors[i].ptr
+               && sys_info->mmaps.descriptors[i].len > 0)
             return 1;
       }
    }
@@ -900,10 +900,8 @@ void ricotta_bridge_poll_commands(void)
                 * launch that reaches here, which is what keeps a normal exit from writing these
                 * takeover values back into the user's config or per-game override. If that line
                 * ever changes, these forces need their own persistence story. */
-               settings->video_vp_custom.x      = entry.vp_x;
-               settings->video_vp_custom.y      = entry.vp_y;
-               settings->video_vp_custom.width  = entry.vp_w;
-               settings->video_vp_custom.height = entry.vp_h;
+               settings->video_vp_custom.pos  = VIDEO_POS_PACK(entry.vp_x, entry.vp_y);
+               settings->video_vp_custom.dims = VIDEO_SCALE_PACK(entry.vp_w, entry.vp_h);
                configuration_set_uint(settings,
                      settings->uints.video_aspect_ratio_idx, ASPECT_RATIO_CUSTOM);
                configuration_set_bool(settings, settings->bools.video_scale_integer, false);
@@ -2865,9 +2863,9 @@ Java_dev_cannoli_ricotta_EmbeddedRetroArchBridge_nativeRaGetSetting(
       }
       ricotta_ra_set_int(s, orig);
    }
-   else if (s->type == ST_STRING_OPTIONS && s->values)
+   else if (s->type == ST_STRING_OPTIONS && s->aux.values)
    {
-      const char *p = s->values;
+      const char *p = s->aux.values;
       while (*p && opt_count < RICOTTA_MAX_OPTS)
       {
          const char *end = strchr(p, '|');

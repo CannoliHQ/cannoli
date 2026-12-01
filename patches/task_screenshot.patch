@@ -1,18 +1,18 @@
 diff --git a/tasks/task_screenshot.c b/tasks/task_screenshot.c
-index f583d84c50..1887e9d2a6 100644
+index 9adc7d2545..9250eefdb0 100644
 --- a/tasks/task_screenshot.c
 +++ b/tasks/task_screenshot.c
-@@ -160,6 +160,9 @@ static bool screenshot_save_bmp(const char *path, const void *frame,
+@@ -231,6 +231,9 @@ static bool screenshot_save_bmp(const char *path, const void *frame,
  }
  #endif
  
 +/* Longest edge of a savestate thumbnail, in pixels. */
 +#define SAVESTATE_THUMBNAIL_MAX_EDGE 640
 +
- static bool screenshot_dump_direct(screenshot_task_state_t *state)
- {
-    struct scaler_ctx *scaler     = (struct scaler_ctx*)&state->scaler;
-@@ -356,6 +359,13 @@ static void task_screenshot_handler(retro_task_t *task)
+ #if defined(HAVE_RPNG)
+ /* Chooses what the encoder reads - the source itself where no
+  * resampling is needed, the scaled BGR24 copy where it is - and begins
+@@ -454,6 +457,13 @@ static void task_screenshot_handler(retro_task_t *task)
  #endif
     }
  
@@ -26,28 +26,24 @@ index f583d84c50..1887e9d2a6 100644
     if (task->title)
        task_free_title(task);
  
-@@ -399,10 +409,18 @@ static void task_screenshot_callback(retro_task_t *task,
+@@ -534,7 +544,13 @@ static void task_screenshot_callback(retro_task_t *task,
     if (!(state = (screenshot_task_state_t*)task->state))
        return;
  
+-#if defined(HAVE_GFX_WIDGETS)
 +#ifdef HAVE_RICOTTA_OSD
 +   /* Cannoli owns the screenshot notification (type 8). */
 +   if (!(state->flags & SS_TASK_FLAG_SILENCE))
 +   {
 +      ricotta_osd_event(RICOTTA_OSD_SCREENSHOT, 0);
 +   }
-+#else
++#elif defined(HAVE_GFX_WIDGETS)
     if (    !(state->flags & SS_TASK_FLAG_SILENCE)
           && (state->flags & SS_TASK_FLAG_WIDGETS_READY))
        gfx_widget_screenshot_taken(dispwidget_get_ptr(),
-             state->shotname, state->filename);
-+#endif
- 
-    free(state);
-    /* Must explicitly set task->state to NULL here,
-@@ -561,6 +579,28 @@ static bool screenshot_dump(
-          state->out_height       = height;
-       }
+@@ -732,6 +748,24 @@ static bool screenshot_dump(
+             || VIDEO_SCALE_H(state->out_dims) > VIDEO_SCALE_H(dims))
+          state->out_dims         = dims;
  
 +      /* Cap the long edge. "Native core output" is only small while the core runs at
 +       * 1x: at an 8x internal resolution it is a 1.5 MP frame, and encoding that PNG
@@ -55,22 +51,18 @@ index f583d84c50..1887e9d2a6 100644
 +       * is far cheaper than encoding it, and keeps save time independent of the
 +       * upscale setting. Cores at or below the cap keep the direct-encode fast path. */
 +      {
-+         unsigned longest         = (state->out_width > state->out_height)
-+               ? state->out_width : state->out_height;
++         unsigned out_w           = VIDEO_SCALE_W(state->out_dims);
++         unsigned out_h           = VIDEO_SCALE_H(state->out_dims);
++         unsigned longest         = (out_w > out_h) ? out_w : out_h;
 +
 +         if (longest > SAVESTATE_THUMBNAIL_MAX_EDGE)
 +         {
-+            state->out_width      = (state->out_width
-+                  * SAVESTATE_THUMBNAIL_MAX_EDGE) / longest;
-+            state->out_height     = (state->out_height
-+                  * SAVESTATE_THUMBNAIL_MAX_EDGE) / longest;
-+            if (state->out_width  < 1)
-+               state->out_width   = 1;
-+            if (state->out_height < 1)
-+               state->out_height  = 1;
++            out_w                 = (out_w * SAVESTATE_THUMBNAIL_MAX_EDGE) / longest;
++            out_h                 = (out_h * SAVESTATE_THUMBNAIL_MAX_EDGE) / longest;
++            state->out_dims       = VIDEO_SCALE_PACK(out_w ? out_w : 1, out_h ? out_h : 1);
 +         }
 +      }
 +
        state->flags              |= SS_TASK_FLAG_SILENCE;
     }
- 
+    /* The frame, scaled to fit @frame_max and never up, for the callback

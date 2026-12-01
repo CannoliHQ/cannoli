@@ -1,8 +1,8 @@
 diff --git a/command.c b/command.c
-index e97ebe8e3b..1c097e613f 100644
+index c3aa89c2cc..0db1207561 100644
 --- a/command.c
 +++ b/command.c
-@@ -78,8 +78,15 @@ static void command_post_state_loaded(void)
+@@ -161,8 +161,15 @@ static void command_post_state_loaded(void)
     {
        const char *_msg = msg_hash_to_str(MSG_CHEEVOS_HARDCORE_MODE_DISABLED);
        rcheevos_pause_hardcore();

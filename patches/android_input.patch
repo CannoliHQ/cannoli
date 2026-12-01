@@ -1,14 +1,14 @@
 diff --git a/input/drivers/android_input.c b/input/drivers/android_input.c
-index e555e11b8e..00b40c3930 100644
+index e248b5ce96..7d14fb66b2 100644
 --- a/input/drivers/android_input.c
 +++ b/input/drivers/android_input.c
-@@ -1588,6 +1588,28 @@ static INLINE void android_input_poll_event_type_key(
-       AInputEvent *event, int port, int keycode, int source,
-       int type_event, int *handled)
- {
+@@ -2037,6 +2037,29 @@ static INLINE void android_input_poll_event_type_key(int port,
+    int action  = key->action;
+    int keycode = key->keycode;
+ 
 +#ifdef HAVE_RICOTTA_IGM
 +   {
-+      int consumed = ricotta_bridge_intercept_key(keycode, AKeyEvent_getAction(event));
++      int consumed = ricotta_bridge_intercept_key(keycode, action);
 +      /* A chord is only known to be one when its last key lands, by which time the earlier keys
 +       * have already been recorded here. Those come back out before the core's next poll, so a
 +       * chord never reaches the game as a button press. */
@@ -19,7 +19,7 @@ index e555e11b8e..00b40c3930 100644
 +         int i;
 +         for (i = 0; i < n; i++)
 +            if (retract[i] >= 0 && retract[i] < LAST_KEYCODE)
-+               BIT_CLEAR(android_key_state[port], retract[i]);
++               BIT_CLEAR(ANDROID_KEY_ROW(port), retract[i]);
 +      }
 +      if (consumed)
 +      {
@@ -28,23 +28,7 @@ index e555e11b8e..00b40c3930 100644
 +      }
 +   }
 +#endif
-    uint8_t *buf;
-    int action           = AKeyEvent_getAction(event);
-    int keysym           = keycode;
-@@ -2481,6 +2503,16 @@ static void android_input_poll_user(android_input_t *android)
-          }
-       }
-    }
-+   else
-+   {
-+      /* Losing focus disables the sensors with readings still queued, and
-+       * ALooper keeps reporting the queue readable until they are read. Left
-+       * in place, every pollOnce returns LOOPER_ID_USER and the input poll
-+       * never returns to the runloop. */
-+      ASensorEvent event;
-+      while (ASensorEventQueue_getEvents(
-+            android_app->sensorEventQueue, &event, 1) > 0);
-+   }
- }
- 
- static void android_input_reinit(void)
++
+    /* a row of keys for each pad slot, and the keyboard's at
+     * ANDROID_KEYBOARD_PORT */
+    if (port < 0 || port > ANDROID_KEYBOARD_PORT)

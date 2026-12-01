@@ -1,8 +1,8 @@
 diff --git a/tasks/task_save.c b/tasks/task_save.c
-index 161fce6462..2565454bb6 100644
+index fe3ccdc5ca..e844835a7c 100644
 --- a/tasks/task_save.c
 +++ b/tasks/task_save.c
-@@ -794,6 +794,21 @@ static void task_save_handler(retro_task_t *task)
+@@ -1210,6 +1210,21 @@ static void task_save_handler(retro_task_t *task)
     }
     else if (state->written == state->size)
     {
@@ -23,8 +23,8 @@ index 161fce6462..2565454bb6 100644
 +#else
        char       *msg      = NULL;
  
-       RARCH_LOG("[State] save task COMPLETED for slot %d, path \"%s\" "
-@@ -825,6 +840,7 @@ static void task_save_handler(retro_task_t *task)
+       RARCH_LOG("[State] Save task COMPLETED for slot %d, path \"%s\" "
+@@ -1241,6 +1256,7 @@ static void task_save_handler(retro_task_t *task)
  
        if (msg)
           free(msg);
@@ -32,7 +32,7 @@ index 161fce6462..2565454bb6 100644
     }
  }
  
-@@ -1060,6 +1076,12 @@ static void task_load_handler(retro_task_t *task)
+@@ -1482,6 +1498,12 @@ static void task_load_handler(retro_task_t *task)
     {
        task_free_title(task);
  
@@ -45,7 +45,7 @@ index 161fce6462..2565454bb6 100644
        if (!((flg & RETRO_TASK_FLG_MUTE) > 0))
        {
           char msg[128];
-@@ -1082,6 +1104,7 @@ static void task_load_handler(retro_task_t *task)
+@@ -1504,6 +1526,7 @@ static void task_load_handler(retro_task_t *task)
  
           task_set_title(task, strdup(msg));
        }
@@ -53,9 +53,9 @@ index 161fce6462..2565454bb6 100644
  
        task_load_handler_finished(task, state);
     }
-@@ -1211,6 +1234,14 @@ static bool content_load_rastate1(unsigned char* input, size_t len)
+@@ -1633,6 +1656,14 @@ static bool content_load_rastate1(unsigned char* input, size_t len)
        {
-          if (rcheevos_set_serialized_data((void*)input))
+          if (rcheevos_set_serialized_data(input, block_size))
              seen_cheevos = true;
 +#ifdef HAVE_RICOTTA_CHEEVOS
 +         else
@@ -68,7 +68,7 @@ index 161fce6462..2565454bb6 100644
        }
  #endif
  #ifdef HAVE_BSV_MOVIE
-@@ -1444,6 +1475,11 @@ static void content_load_state_cb(retro_task_t *task,
+@@ -1874,6 +1905,11 @@ static void content_load_state_apply(retro_task_t *task,
        free(blocks[i].data);
     free(blocks);
  
@@ -80,7 +80,7 @@ index 161fce6462..2565454bb6 100644
     if (!ret)
        goto error;
  
-@@ -1481,13 +1517,38 @@ static void save_state_cb(retro_task_t *task,
+@@ -1930,13 +1966,38 @@ static void save_state_cb(retro_task_t *task,
     {
        char               *path   = strdup(state->path);
        if (state->flags & SAVE_TASK_FLAG_THUMBNAIL_ENABLE)
@@ -119,16 +119,15 @@ index 161fce6462..2565454bb6 100644
 +#endif
 +
     free(state);
+    state_tasks_release();
  }
- 
-@@ -1554,6 +1615,10 @@ static void task_push_save_state(const char *path, void *data, size_t len, bool
-       free(task);
-       free(state);
-    }
+@@ -2059,6 +2120,9 @@ static bool task_push_save_state(const char *path, void *data, size_t len,
+    if (first ? state_task_push_first(task) : state_task_push(task))
+    {
+       save_state_tasks_pending++;
 +#ifdef HAVE_RICOTTA_OSD
-+   else
 +      ricotta_save_begin();
 +#endif
- 
-    return;
- 
+       return true;
+    }
+    else

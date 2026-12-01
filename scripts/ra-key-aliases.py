@@ -12,10 +12,12 @@ def config_keys():
     text = (RA / "configuration.c").read_text(errors="replace")
     out = {}
     for m in re.finditer(
-        r'SETTING_(?:BOOL|UINT|INT|FLOAT|PATH|DIR|STRING|SIZE|ARRAY|OVERRIDE)\s*\(\s*'
-        r'"([^"]+)"\s*,\s*&?settings->(\w+)\.(\w+)', text
+        r'SETTING_(?:BOOL|UINT|INT|FLOAT|PATH|DIR|STRING|SIZE|ARRAY|OVERRIDE)(?:_SENSITIVE|_HALF)?\s*\(\s*'
+        r'"([^"]+)"\s*,\s*(?:\(\w+\s*\*\)\s*)?&?settings->(\w+)\.(\w+)'
+        r'(?:\s*,\s*CFG_HALF_(HI|LO))?', text
     ):
-        out.setdefault(m.group(3), m.group(1))
+        field = m.group(3) + ("#" + m.group(4) if m.group(4) else "")
+        out.setdefault(field, m.group(1))
     return out
 
 
@@ -41,6 +43,9 @@ def menu_names():
             if first.startswith("offsetof"):
                 om = re.search(r'offsetof\([^,]+,\s*([\w.]+)\)', pre)
                 first = om.group(1).split(".")[-1] if om else ""
+                hm = re.search(r'SDESC_OFF_HALF_(HI|LO)', pre)
+                if first and hm:
+                    first += "#" + hm.group(1)
             if first:
                 out.setdefault(first, km.group(1))
     return out

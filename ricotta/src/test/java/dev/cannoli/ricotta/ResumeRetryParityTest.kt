@@ -24,8 +24,8 @@ class ResumeRetryParityTest {
             hook < patch.indexOf("    if (!ret)\n       goto error;", hook))
     }
 
-    @Test fun `a hardcore refusal leaves content_load_state_cb before the report`() {
-        val cb = taskSave.indexOf("static void content_load_state_cb(")
+    @Test fun `a hardcore refusal leaves content_load_state_apply before the report`() {
+        val cb = taskSave.indexOf("static void content_load_state_apply(")
         assertTrue(cb >= 0)
         val hardcore = taskSave.indexOf("if (rcheevos_hardcore_active())\n      goto error;", cb)
         val hook = taskSave.indexOf("ricotta_state_loaded(load_data->path,", cb)

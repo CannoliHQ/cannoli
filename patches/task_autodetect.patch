@@ -1,8 +1,8 @@
 diff --git a/tasks/task_autodetect.c b/tasks/task_autodetect.c
-index 89d88a6f76..ac90cbecac 100644
+index aa7e2a0ac6..2dd1255ca8 100644
 --- a/tasks/task_autodetect.c
 +++ b/tasks/task_autodetect.c
-@@ -1408,10 +1408,18 @@ static void input_autoconfigure_connect_handler(retro_task_t *task)
+@@ -1787,10 +1787,18 @@ static void input_autoconfigure_connect_handler(retro_task_t *task)
        {
           /* A valid autoconfig was applied */
           if (!(autoconfig_handle->flags & AUTOCONF_FLAG_SUPPRESS_NOTIFICATIONS))
