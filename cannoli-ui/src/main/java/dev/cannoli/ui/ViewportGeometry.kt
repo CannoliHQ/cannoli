@@ -37,12 +37,11 @@ fun computeViewport(
     if (scalingMode == ScalingMode.FULLSCREEN)
         return ViewportRect(effLeft, effTop, effW, effH)
 
-    val base = when {
+    val gameAspect = when {
         requestedAspect > 0f -> requestedAspect
         coreAspectRatio > 0f -> coreAspectRatio
         else -> frameWidth.toFloat() / frameHeight.toFloat()
     }
-    val gameAspect = if (rotated) 1f / base else base
     val screenAspect = effW.toFloat() / effH.toFloat()
 
     val dimW = if (rotated) frameHeight else frameWidth

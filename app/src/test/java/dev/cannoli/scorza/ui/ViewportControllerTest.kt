@@ -10,7 +10,7 @@ import org.junit.Test
 class ViewportControllerTest {
 
     private class FakeBridge(
-        var geometry: IntArray? = intArrayOf(320, 240, 13333, 10000),
+        var geometry: IntArray? = intArrayOf(320, 240, 13333, 10000, 0),
         var aspectIdx: Int = 22,
         var integerScale: Boolean = false,
         var aspectValue: Float = 0f,
@@ -70,6 +70,15 @@ class ViewportControllerTest {
         assertEquals(RefreshResult.DECLINED, controller(land, marginPx = 200).refresh(1920, 1080))
         val port = FakeBridge()
         assertEquals(RefreshResult.APPLIED, controller(port, marginPx = 200).refresh(1080, 1920))
+    }
+
+    @Test fun `the core's rotation reaches the integer scale`() {
+        val upright = FakeBridge(geometry = intArrayOf(320, 240, 7500, 10000, 0))
+        controller(upright, wPct = 80, integer = true).refresh(1920, 1080)
+        assertEquals(true, upright.applied!![2] > upright.applied!![3])
+        val turned = FakeBridge(geometry = intArrayOf(320, 240, 7500, 10000, 1))
+        controller(turned, wPct = 80, integer = true).refresh(1920, 1080)
+        assertEquals(true, turned.applied!![2] < turned.applied!![3])
     }
 
     @Test fun `no core geometry yields not-ready rather than a plain decline`() {

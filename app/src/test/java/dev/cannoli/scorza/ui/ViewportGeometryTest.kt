@@ -75,9 +75,21 @@ class ViewportGeometryTest {
         assertEquals(1080, r.h)
     }
 
-    @Test fun `a rotated core swaps the aspect`() {
-        val r = vp(frameWidth = 320, frameHeight = 240, rotation = 1)
+    @Test fun `a rotated core swaps the integer scale dimensions`() {
+        val r = vp(frameWidth = 320, frameHeight = 240, rotation = 1, scalingMode = ScalingMode.INTEGER)
+        assertEquals(720, r.w)
+        assertEquals(960, r.h)
+    }
+
+    @Test fun `rotation leaves the core aspect as given`() {
+        val r = vp(frameWidth = 320, frameHeight = 240, coreAspectRatio = 3f / 4f, rotation = 1)
         assertEquals(810, r.w)
+        assertEquals(1080, r.h)
+    }
+
+    @Test fun `rotation leaves a requested aspect as given`() {
+        val r = vp(frameWidth = 320, frameHeight = 240, requestedAspect = 4f / 3f, rotation = 1)
+        assertEquals(1440, r.w)
         assertEquals(1080, r.h)
     }
 

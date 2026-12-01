@@ -3129,7 +3129,7 @@ Java_dev_cannoli_ricotta_EmbeddedRetroArchBridge_nativeCoreGeometry(
 {
    video_driver_state_t *video_st = video_state_get_ptr();
    jintArray out;
-   jint vals[4];
+   jint vals[5];
    (void)obj;
 
    if (!video_st || video_st->av_info.geometry.base_width == 0)
@@ -3137,13 +3137,14 @@ Java_dev_cannoli_ricotta_EmbeddedRetroArchBridge_nativeCoreGeometry(
 
    vals[0] = (jint)video_st->av_info.geometry.base_width;
    vals[1] = (jint)video_st->av_info.geometry.base_height;
-   vals[2] = (jint)(video_st->av_info.geometry.aspect_ratio * 10000.0f);
+   vals[2] = (jint)(video_driver_get_core_aspect() * 10000.0f);
    vals[3] = 10000;
+   vals[4] = (jint)(retroarch_get_rotation() % 4);
 
-   out = (*env)->NewIntArray(env, 4);
+   out = (*env)->NewIntArray(env, 5);
    if (!out)
       return NULL;
-   (*env)->SetIntArrayRegion(env, out, 0, 4, vals);
+   (*env)->SetIntArrayRegion(env, out, 0, 5, vals);
    return out;
 }
 

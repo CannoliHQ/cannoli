@@ -95,7 +95,7 @@ class ViewportController(
             frameHeight = g[1],
             coreAspectRatio = if (g[3] != 0) g[2].toFloat() / g[3] else 0f,
             requestedAspect = requestedAspect,
-            rotation = 0,
+            rotation = g[4],
             scalingMode = mode,
             portraitMarginPx = settings.portraitMarginPx,
             geometryWidthPct = settings.geometryWidthPct,
