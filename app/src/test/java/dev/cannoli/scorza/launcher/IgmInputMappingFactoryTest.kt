@@ -60,4 +60,52 @@ class IgmInputMappingFactoryTest {
 
         assertEquals(listOf(99), result.buttonKeycodes[CanonicalButton.BTN_NORTH])
     }
+
+    @Test fun `a hat d-pad owns the keycodes Android synthesizes from it`() {
+        val mapping = DeviceMapping(
+            id = "hat-device",
+            displayName = "Hat Device",
+            match = DeviceMatchRule(),
+            bindings = mapOf(
+                CanonicalButton.BTN_UP to listOf(InputBinding.Hat(axis = 16, direction = HatDirection.UP)),
+                CanonicalButton.BTN_DOWN to listOf(InputBinding.Hat(axis = 16, direction = HatDirection.DOWN)),
+                CanonicalButton.BTN_LEFT to listOf(InputBinding.Hat(axis = 15, direction = HatDirection.LEFT)),
+                CanonicalButton.BTN_RIGHT to listOf(InputBinding.Hat(axis = 15, direction = HatDirection.RIGHT)),
+                CanonicalButton.BTN_R3 to listOf(InputBinding.Button(19)),
+                CanonicalButton.BTN_L3 to listOf(InputBinding.Button(106), InputBinding.Button(22)),
+            ),
+            menuConfirm = CanonicalButton.BTN_EAST,
+            menuBack = CanonicalButton.BTN_SOUTH,
+            source = MappingSource.USER_WIZARD,
+        )
+
+        val result = mapping.toIgmInputMapping()!!
+
+        assertEquals(listOf(19), result.buttonKeycodes[CanonicalButton.BTN_UP])
+        assertEquals(listOf(20), result.buttonKeycodes[CanonicalButton.BTN_DOWN])
+        assertEquals(listOf(21), result.buttonKeycodes[CanonicalButton.BTN_LEFT])
+        assertEquals(listOf(22), result.buttonKeycodes[CanonicalButton.BTN_RIGHT])
+        assertNull(result.buttonKeycodes[CanonicalButton.BTN_R3])
+        assertEquals(listOf(106), result.buttonKeycodes[CanonicalButton.BTN_L3])
+    }
+
+    @Test fun `a d-pad keycode stays with its button when the d-pad is not a hat`() {
+        val mapping = DeviceMapping(
+            id = "key-device",
+            displayName = "Key Device",
+            match = DeviceMatchRule(),
+            bindings = mapOf(
+                CanonicalButton.BTN_UP to listOf(InputBinding.Button(19)),
+                CanonicalButton.BTN_R3 to listOf(InputBinding.Button(20)),
+            ),
+            menuConfirm = CanonicalButton.BTN_EAST,
+            menuBack = CanonicalButton.BTN_SOUTH,
+            source = MappingSource.USER_WIZARD,
+        )
+
+        val result = mapping.toIgmInputMapping()!!
+
+        assertEquals(listOf(19), result.buttonKeycodes[CanonicalButton.BTN_UP])
+        assertEquals(listOf(20), result.buttonKeycodes[CanonicalButton.BTN_R3])
+    }
 }
