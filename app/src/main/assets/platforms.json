@@ -218,6 +218,14 @@
     ]
   },
 
+  "XBOX": {
+    "name": "Xbox",
+    "group": "Microsoft",
+    "app": [
+      { "package": "com.rfandango.haku_x", "activity": "com.rfandango.haku_x.LauncherActivity", "action": "android.intent.action.VIEW", "data": { "kind": "file_provider" } }
+    ]
+  },
+
   "ATARI2600": {
     "name": "Atari 2600",
     "group": "Atari",

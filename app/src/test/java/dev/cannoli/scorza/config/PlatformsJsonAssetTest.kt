@@ -84,4 +84,19 @@ class PlatformsJsonAssetTest {
             hub.intentFlags,
         )
     }
+
+    @Test fun `bundled Xbox platform launches hakuX with the game as a content uri`() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val config = PlatformConfig(File(ctx.cacheDir, "fake-root-xbox"), ctx.assets)
+
+        assertTrue("XBOX" in config.getAllTags())
+        assertNull(config.getCoreName("XBOX"))
+        assertEquals("Microsoft", config.getGroup("XBOX"))
+
+        val app = config.getAppOptions("XBOX").single()
+        assertEquals("com.rfandango.haku_x", app.packageName)
+        assertEquals("com.rfandango.haku_x.LauncherActivity", app.activity)
+        assertEquals("android.intent.action.VIEW", app.action)
+        assertTrue(app.data is DataBinding.FileProvider)
+    }
 }

@@ -608,6 +608,7 @@ class PlatformConfig(
         "app.gamenative" to "GameNative",
         "gamehub.lite" to "GameHub Lite",
         "io.wip.pico8" to "PICO-8 for Android",
+        "com.rfandango.haku_x" to "hakuX",
     )
 
     fun getDisplayName(tag: String): String {
