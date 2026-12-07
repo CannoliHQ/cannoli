@@ -23,7 +23,7 @@ android {
         resValue("string", "app_name", "RicottaArch")
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         externalNativeBuild {
-            ndkBuild { arguments("-j${Runtime.getRuntime().availableProcessors()}") }
+            ndkBuild { arguments("-j${Runtime.getRuntime().availableProcessors()}", "HAVE_CORE_LOAD_CHECK=0") }
         }
     }
 
